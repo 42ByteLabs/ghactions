@@ -15,7 +15,7 @@ documentation = "https://docs.rs/ghactions/latest/ghactions/index.html"
 authors = ["GeekMasher"]
 
 edition = "2024"
-rust-version = "1.85"
+rust-version = "1.89"
 
 readme = "README.md"
 

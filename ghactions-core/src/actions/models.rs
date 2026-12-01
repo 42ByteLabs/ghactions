@@ -203,7 +203,7 @@ impl ActionYML {
     /// Load the Action YAML file
     pub fn load_action(path: String) -> Result<ActionYML, Box<dyn std::error::Error>> {
         let fhandle = std::fs::File::open(&path)?;
-        let mut action_yml: ActionYML = serde_yaml::from_reader(fhandle)?;
+        let mut action_yml: ActionYML = yaml_serde::from_reader(fhandle)?;
         action_yml.path = Some(PathBuf::from(path.clone()));
         Ok(action_yml)
     }
@@ -229,7 +229,7 @@ impl ActionYML {
             );
             }
             content.push_str(
-                serde_yaml::to_string(self)
+                yaml_serde::to_string(self)
                     .map_err(|err| ActionsError::IOError(err.to_string()))?
                     .as_str(),
             );
@@ -371,8 +371,10 @@ fn default_composite_steps() -> Vec<ActionRunStep> {
 #[derive(Debug, PartialEq, Deserialize)]
 pub enum ActionRunUsing {
     /// Docker / Container Image
+    #[serde(rename = "docker", alias = "Docker")]
     Docker,
     /// Composite Action
+    #[serde(rename = "composite", alias = "Composite")]
     Composite,
 }
 
