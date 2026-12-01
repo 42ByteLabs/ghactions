@@ -203,7 +203,7 @@ impl ActionYML {
     /// Load the Action YAML file
     pub fn load_action(path: String) -> Result<ActionYML, Box<dyn std::error::Error>> {
         let fhandle = std::fs::File::open(&path)?;
-        let mut action_yml: ActionYML = serde_yaml::from_reader(fhandle)?;
+        let mut action_yml: ActionYML = yaml_serde::from_reader(fhandle)?;
         action_yml.path = Some(PathBuf::from(path.clone()));
         Ok(action_yml)
     }
@@ -229,7 +229,7 @@ impl ActionYML {
             );
             }
             content.push_str(
-                serde_yaml::to_string(self)
+                yaml_serde::to_string(self)
                     .map_err(|err| ActionsError::IOError(err.to_string()))?
                     .as_str(),
             );
@@ -371,8 +371,10 @@ fn default_composite_steps() -> Vec<ActionRunStep> {
 #[derive(Debug, PartialEq, Deserialize)]
 pub enum ActionRunUsing {
     /// Docker / Container Image
+    #[serde(rename = "docker", alias = "Docker")]
     Docker,
     /// Composite Action
+    #[serde(rename = "composite", alias = "Composite")]
     Composite,
 }
 
@@ -427,4 +429,31 @@ pub struct ActionRunStep {
     /// Run command
     #[serde(skip_serializing_if = "Option::is_none")]
     pub run: Option<String>,
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn action_yaml_round_trip() {
+        let action: ActionYML = yaml_serde::from_str(include_str!("../../../action.yml")).unwrap();
+        assert_eq!(action.runs.using, ActionRunUsing::Composite);
+        assert_eq!(action.inputs["my_input"].default.as_deref(), Some("false"));
+        assert_eq!(
+            action.outputs["my_output"].value.as_deref(),
+            Some("${{ steps.cargo-run.outputs.my_output }}")
+        );
+
+        let serialized = yaml_serde::to_string(&action).unwrap();
+        let restored: ActionYML = yaml_serde::from_str(&serialized).unwrap();
+        assert_eq!(restored, action);
+    }
+
+    #[test]
+    fn docker_run_using_round_trip() {
+        let serialized = yaml_serde::to_string(&ActionRunUsing::Docker).unwrap();
+        let restored: ActionRunUsing = yaml_serde::from_str(&serialized).unwrap();
+        assert_eq!(restored, ActionRunUsing::Docker);
+    }
 }

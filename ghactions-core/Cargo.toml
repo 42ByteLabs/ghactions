@@ -33,7 +33,7 @@ ghactions-toolcache = { version = "^0.20", path = "../ghactions-toolcache", opti
 
 thiserror = "^2.0"
 serde = { version = "^1.0", features = ["derive"] }
-serde_yaml = "^0.9"
+yaml_serde = "^0.10.7"
 glob = { version = "^0.3", optional = true }
 tokio = { version = "^1.52", features = ["full"], optional = true }
 url = { version = "^2.5", optional = true }
