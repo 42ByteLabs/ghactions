@@ -53,7 +53,7 @@ tar = { version = "^0.4", optional = true }
 zip = { version = "^9.8", optional = true }
 
 # GitHub API
-octocrab = { version = "^0.54", optional = true }
+octocrab = { version = "^0.55", optional = true }
 http = { version = "^1.4", optional = true }
 
 [dev-dependencies]
